@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#546B41">
+<title>QuizGarden — English Learning Workspace</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">✳</div><div><b>QuizGarden</b><small>English Learning Workspace</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="continue-practice" id="continuePractice" type="button" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg> Continue practicing</button>
+    <button class="nav-item active" data-page="dashboard"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg> Dashboard</button>
+    <button class="nav-item" data-page="quizzes"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg> My Quizzes</button>
+    <button class="nav-item" data-page="questions"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h14M2 5h.1M2 12h.1M2 19h.1"/></svg> Question Bank</button>
+    <button class="nav-item" data-page="results"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16v-5m4 5V7m4 9v-8"/></svg> Results</button>
+    <div class="nav-label nav-bottom-label">PREFERENCES</div>
+    <button class="nav-item" data-page="data"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg> Settings</button>
+    <div class="sidebar-foot"><span class="status-dot"></span><span id="saveStatus">All changes saved</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div><div class="eyebrow">YOUR PERSONAL STUDY SPACE</div><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><span class="local-pill"><span class="local-dot"></span>Stored locally</span><button class="btn btn-primary" id="quickImport">＋ Import XLSX</button></div></header>
+    <section id="page-dashboard" class="page active">
+      <div class="welcome"><div><div class="eyebrow light">A LITTLE PRACTICE, A LOT OF PROGRESS</div><h2>Keep growing your English.</h2><p>Your questions, your pace, your progress.</p></div><div class="welcome-symbol">✳</div></div>
+      <div class="stats-grid" id="dashboardStats"></div>
+      <div class="section-head"><div><h2>Your quiz collections</h2><p>Pick up where you left off.</p></div><button class="btn btn-outline" data-go="quizzes">View all →</button></div>
+      <div class="quiz-grid" id="dashboardQuizzes"></div>
+      <div class="section-head"><div><h2>Recent activity</h2><p>Your latest practice sessions.</p></div><button class="text-btn" data-go="results">View history →</button></div>
+      <div class="panel"><div id="recentActivity" class="activity-list"></div></div>
+    </section>
+    <section id="page-quizzes" class="page">
+      <div class="section-head"><div><h2>My quiz collections</h2><p>Organize your grammar and vocabulary practice.</p></div><button class="btn btn-primary" id="addQuiz">＋ New quiz</button></div>
+      <div class="toolbar"><input id="quizSearch" placeholder="Search quiz collections…"><select id="quizCategoryFilter"><option value="">All categories</option><option>Grammar</option><option>Vocabulary</option><option>Mixed</option></select></div>
+      <div class="quiz-grid" id="quizGrid"></div>
+    </section>
+    <section id="page-questions" class="page">
+      <div class="section-head"><div><h2>Question bank</h2><p>Search, filter, add and edit your questions.</p></div><button class="btn btn-primary" id="addQuestion">＋ Add question</button></div>
+      <div class="toolbar wrap"><input id="questionSearch" placeholder="Search question, topic, explanation…"><select id="questionQuizFilter"><option value="">All quiz collections</option></select><select id="questionTopicFilter"><option value="">All topics</option></select></div>
+      <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>QUESTION</th><th>QUIZ</th><th>TOPIC</th><th>ANSWER</th><th></th></tr></thead><tbody id="questionRows"></tbody></table></div><div class="empty hidden" id="questionEmpty">No questions found. Add a question or import an XLSX file.</div></div>
+    </section>
+    <section id="page-results" class="page">
+      <div class="section-head"><div><h2>Results & history</h2><p>Review performance and revisit questions you missed.</p></div></div>
+      <div class="stats-grid" id="resultStats"></div><div class="panel"><div class="panel-title">Recent attempts</div><div id="attemptRows" class="activity-list"></div></div>
+    </section>
+    <section id="page-data" class="page">
+      <div class="section-head"><div><h2>Settings & data</h2><p>Your data stays in this browser unless you export it.</p></div></div>
+      <div class="panel appearance-panel">
+        <div class="panel-title">Quiz appearance</div>
+        <p class="muted">Adjust text size while answering questions. Your preferences are saved in this browser.</p>
+        <div class="appearance-controls">
+          <div class="appearance-control"><div><label for="questionFontSize">QUESTION TEXT</label><output id="questionFontValue">22 px</output></div><input id="questionFontSize" type="range" min="18" max="32" step="1" value="22"></div>
+          <div class="appearance-control"><div><label for="answerFontSize">ANSWER TEXT</label><output id="answerFontValue">16 px</output></div><input id="answerFontSize" type="range" min="14" max="24" step="1" value="16"></div>
+          <div class="appearance-control sound-volume-control"><div><label for="soundVolume">SOUND VOLUME</label><output id="soundVolumeValue">70%</output></div><input id="soundVolume" type="range" min="0" max="100" step="5" value="70"></div>
+          <label class="appearance-toggle" for="hideTopicUntilAnswered"><input id="hideTopicUntilAnswered" type="checkbox" checked><span><b>Hide topic until an answer is selected</b><small>Topic stays hidden before answering and appears with the answer feedback.</small></span></label>
+          <button class="btn btn-outline" id="resetAppearance">Reset to default</button>
+        </div>
+      </div>
+      <div class="data-grid">
+        <div class="panel"><div class="panel-title">Import & export</div><p class="muted">Manage your question bank and create portable backups.</p>
+          <div class="data-action"><div class="action-icon">⇧</div><div><b>Import XLSX</b><small>Validate and preview before merging.</small></div><button class="btn btn-outline" id="dataImport">Choose file</button></div>
+          <div class="data-action"><div class="action-icon">⇩</div><div><b>Export full backup</b><small>Quizzes, questions, attempts, answers, bookmarks and settings.</small></div><button class="btn btn-outline" id="exportJson">Export JSON</button></div>
+          <div class="data-action"><div class="action-icon">↻</div><div><b>Restore backup</b><small>Restore by replacing or merging current data.</small></div><button class="btn btn-outline" id="restoreJson">Restore</button></div>
+        </div>
+        <div class="panel"><div class="panel-title">Local storage</div><div class="storage-note"><span class="status-dot"></span><b>IndexedDB is active</b></div><p class="muted">Changes are saved automatically after each action. Browser data can still be removed by clearing site data or deleting the browser profile, so keep a backup.</p><div class="divider"></div><div class="panel-title danger-title">Danger zone</div><p class="muted">Permanently remove all QuizGarden data from this browser.</p><button class="btn btn-danger" id="clearAll">Clear all application data</button></div>
+      </div>
+      <div class="panel tips"><b>About XLSX format</b><p>Use the provided template with three sheets: <code>Quizzes</code>, <code>Questions</code> and <code>Instructions</code>. Keep IDs unique. Import uses merge-by-ID and does not delete records missing from the spreadsheet.</p><button class="text-btn" id="downloadTemplate">Download XLSX template →</button></div>
+    </section>
+    <section id="page-quiz" class="page">
+      <div class="quiz-config panel" id="quizConfig"></div>
+    </section>
+    <section id="page-session" class="page">
+      <div id="sessionMount"></div>
+    </section>
+  </main>
+</div>
+<input type="file" id="xlsxFile" accept=".xlsx,.xls" hidden><input type="file" id="jsonFile" accept=".json" hidden>
+<div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<audio id="correctSound" src="quizgarden-correct.mp3" preload="auto"></audio><audio id="incorrectSound" src="quizgarden-incorrect.mp3" preload="auto"></audio>
+<script src="js/database.js"></script><script src="js/app.js"></script>
+</body></html>
